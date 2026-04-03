@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study AI PRO MAX</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #cceeff;
+    color: #0a1a2f;
+}
+
+h1 {
+    text-align: center;
+    padding: 15px;
+}
+
+#chat {
+    height: 60vh;
+    overflow-y: auto;
+    margin: 10px;
+    padding: 10px;
+    background: #e6f7ff;
+    border-radius: 10px;
+}
+
+.msg { margin: 10px 0; }
+.user { color: #004466; }
+.bot { color: #000; white-space: pre-line; }
+
+#inputArea {
+    display: flex;
+    padding: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #888;
+}
+
+button {
+    padding: 12px;
+    margin-left: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #0077aa;
+    color: white;
+    cursor: pointer;
+}
+
+#feedbackBox {
+    margin: 10px;
+    padding: 10px;
+    background: #d9f2ff;
+    border-radius: 10px;
+}
+
+#feedbackInput {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #888;
+}
+
+.smallBtn {
+    margin-top: 5px;
+    background: #005577;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚡ Study AI PRO MAX ⚡</h1>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+    <input id="userInput" placeholder="Ask anything...">
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<!-- FEEDBACK SYSTEM -->
+<div id="feedbackBox">
+    <b>Noticed something wrong? Just tell us!</b>
+    <input id="feedbackInput" placeholder="Type feedback...">
+    <button class="smallBtn" onclick="saveFeedback()">Submit</button>
+    <button class="smallBtn" onclick="showFeedback()">View Feedback</button>
+</div>
+
+<script>
+
+// 🧠 Typing effect
+function typeText(el, text) {
+    let i = 0;
+    el.innerHTML = "AI: ";
+    let interval = setInterval(() => {
+        el.innerHTML += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+    }, 10);
+}
+
+// 🧮 Linear
+function linear(input){
+    input = input.replace(/\s/g,"");
+    if(input.includes("x") && input.includes("=")){
+        let [l,r]=input.split("=");
+        if(l.includes("+x")){
+            let n=parseFloat(l.replace("+x",""));
+            return `x = ${r} - ${n}\nAnswer: ${r-n}`;
+        }
+    }
+}
+
+// 🧮 Quadratic
+function quadratic(input){
+    let m=input.match(/(\d*)x\^2([+-]\d*)x([+-]\d+)=0/);
+    if(!m) return null;
+    let a=parseFloat(m[1]||1);
+    let b=parseFloat(m[2]);
+    let c=parseFloat(m[3]);
+    let D=b*b-4*a*c;
+    let x1=(-b+Math.sqrt(D))/(2*a);
+    let x2=(-b-Math.sqrt(D))/(2*a);
+    return `D=${D}\nx=${x1}, ${x2}`;
+}
+
+// 🌡️ Temp
+function temp(input){
+    let m=input.match(/(\d+)(c|f|k)/i);
+    if(!m) return null;
+    let v=parseFloat(m[1]);
+    let u=m[2].toLowerCase();
+    if(u=="c") return `${v}°C = ${(v*9/5+32).toFixed(2)}°F`;
+    if(u=="f") return `${v}°F = ${((v-32)*5/9).toFixed(2)}°C`;
+    if(u=="k") return `${v}K = ${(v-273.15).toFixed(2)}°C`;
+}
+
+// 🚗 Speed
+function speed(input){
+    let m=input.match(/(\d+)\s?(km\/h|m\/s)/i);
+    if(!m) return null;
+    let v=parseFloat(m[1]);
+    let u=m[2];
+    if(u=="km/h") return `${v} km/h = ${(v/3.6).toFixed(2)} m/s`;
+    if(u=="m/s") return `${v} m/s = ${(v*3.6).toFixed(2)} km/h`;
+}
+
+// ⚡ Physics
+function physics(input){
+    let f=input.match(/mass\s?(\d+).*acceleration\s?(\d+)/i);
+    if(f){
+        let m=parseFloat(f[1]);
+        let a=parseFloat(f[2]);
+        return `F=${m*a} N`;
+    }
+}
+
+// 🔬 Science
+function science(input){
+    input=input.toLowerCase();
+    if(input.includes("atom")) return "Atom is smallest unit.";
+    if(input.includes("gravity")) return "Gravity pulls objects.";
+}
+
+// 🤖 MAIN
+function sendMessage(){
+    let input=document.getElementById("userInput");
+    let chat=document.getElementById("chat");
+
+    let text=input.value;
+    if(!text) return;
+
+    chat.innerHTML+=`<div class="msg user">You: ${text}</div>`;
+    input.value="";
+
+    let botDiv=document.createElement("div");
+    botDiv.className="msg bot";
+    chat.appendChild(botDiv);
+
+    let result=
+        quadratic(text)||
+        linear(text)||
+        physics(text)||
+        temp(text)||
+        speed(text)||
+        science(text)||
+        "I am still learning...";
+
+    typeText(botDiv,result);
+}
+
+// 💾 SAVE FEEDBACK
+function saveFeedback(){
+    let input=document.getElementById("feedbackInput");
+    let text=input.value;
+
+    if(!text) return;
+
+    let data=JSON.parse(localStorage.getItem("feedbacks")||"[]");
+    data.push(text);
+    localStorage.setItem("feedbacks",JSON.stringify(data));
+
+    alert("Feedback saved!");
+    input.value="";
+}
+
+// 📜 SHOW FEEDBACK
+function showFeedback(){
+    let data=JSON.parse(localStorage.getItem("feedbacks")||"[]");
+
+    let all="--- FEEDBACK ---\n";
+    data.forEach((f,i)=>{
+        all+=`${i+1}. ${f}\n`;
+    });
+
+    alert(all);
+}
+
+</script>
+
+</body>
+</html>
